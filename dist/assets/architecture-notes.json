@@ -1,0 +1,135 @@
+{
+  "scope": "Photo-informed procedural reconstruction. Not photogrammetry, a laser scan, a surveyed model, or an exact current sightline simulator.",
+  "official_geometry": {
+    "source": "https://lyricoperamedia.s3.amazonaws.com/brochures/Lyric-Opera-of-Chicago-event-brochure/LyricOperaEventBrochure.pdf",
+    "proscenium_width_m": 15.24,
+    "proscenium_height_m": 9.144,
+    "stage_width_m": 33.2232,
+    "stage_depth_m": 22.1488,
+    "gridiron_height_m": 44.196,
+    "pit_below_stage_m": 2.5654,
+    "caution": "Brochure includes an obsolete seating capacity; use 3,276 from current rentals page. Stage opening is the INNER performance opening, not the enormous outer decorative funnel frame. Gridiron is backstage and not auditorium ceiling."
+  },
+  "observations": [
+    "Auditorium has broad straight side walls and a long rectangular decorated ceiling; avoid a circular opera-house dome or a central chandelier.",
+    "Three distinct rear balcony fascias are visible: shallow box tier, first balcony, upper balcony. They have shallow curved center fronts and only short curved side returns, not full horseshoe seating around the entire auditorium.",
+    "Warm copper/rust velvet seats with rounded shoulders, dark walnut backs, dark burgundy wood arms and dark metal stems. Current aisles have illuminated gold ornamented ends. Carpets are deep red.",
+    "Stage is framed by a huge gold trapezoidal/funnel surround: outward-splayed side panels and sloped/coffered ceiling connect outer tall frame to smaller inner black stage opening. Side panels have dense narrow vertical fluted gold ornament; soffit has many narrow horizontal bands. Subtitles rectangle above opening.",
+    "Side walls have repeated immense rectangular red velvet drape recesses in cream, dusty pink and gold geometric frames. Green marble-like bands above drapes; above those are octagonal coral/cream Art Deco medallions with vertical gold motifs. Dark walnut lower wainscoting and exit doors.",
+    "Ceiling is divided into repeated broad transverse ribs with gold lattice/grille ornament and blue-green recesses, with smaller rectangular coffers and rosette/star patterns between beams. Relatively flat or shallow stepped ceiling, not ornate dome.",
+    "Balcony fascias have continuous gold ribbed fields with repeated raised fan/sunburst motifs, dark red top rail. Under-balcony soffits are dark warm brown with repeated rows of round warm-white downlights. Stage-facing rail also carries black theatre spotlights.",
+    "Open main-floor fan arrangement and wide red aisles. Lowest box tier front overhangs rear main floor. Main floor gentle rake; two upper public tiers steeper stepped rake. Exact heights and room dimensions not surveyed."
+  ],
+  "palette_estimates": {
+    "seat_rust": "#a76a4c",
+    "walnut": "#4f3025",
+    "carpet_curtains": "#8f1e2c",
+    "wall_cream": "#dcc6aa",
+    "dusty_pink": "#c99586",
+    "antique_gold": "#bc9557",
+    "bronze": "#5b3f24",
+    "sage_marble": "#83927c",
+    "teal_recess": "#244750"
+  },
+  "reference_assets": [
+    {
+      "local": "lyric-joffrey.jpg",
+      "label": "Stage and full architectural surround",
+      "url": "https://joffrey-ballet.s3.us-east-2.amazonaws.com/files/pages/classic-lrg-lyric-opera.jpg",
+      "page": "https://joffrey.org/performances-and-tickets/26-27-season/",
+      "credit": "Published by The Joffrey Ballet; photographer not identified in retrieved page"
+    },
+    {
+      "local": "lyric-cac.jpg",
+      "label": "Balconies, ceiling and side walls from stage",
+      "url": "https://s3.amazonaws.com/architecture-org/files/modules/ericallixrogers-lyric2018-web-2.jpg",
+      "page": "https://openhousechicago.org/sites/site/lyric-opera-of-chicago/",
+      "credit": "Eric Allix Rogers / Chicago Architecture Center (filename attribution), 2018"
+    },
+    {
+      "local": "lyric-renovated.jpg",
+      "label": "Current seat materials and gilded balcony details",
+      "url": "https://img.imageboss.me/schuler-shook-projects/width/3000/quality:80/Lyric-Opera-1588_03.jpg",
+      "page": "https://schulershook.com/projects/lyric-opera-seating-renovation",
+      "credit": "Published by Schuler Shook; photographer not identified in retrieved page"
+    },
+    {
+      "local": "lyric-official.jpg",
+      "label": "Official view toward stage from upper seating",
+      "url": "https://www.lyricopera.org/globalassets/home-page/lyric_opera_of_chicago_1600x850.jpg",
+      "page": "https://www.lyricopera.org/",
+      "credit": "Lyric Opera of Chicago"
+    },
+    {
+      "local": "lyric-main-b20.jpg",
+      "label": "Legacy seat view B20 \u2014 low and very close",
+      "url": "https://www.lyricopera.org/globalassets/your-visit/seating-chart/main-floor/view_from_seat_mf1_b20_750x500.jpg",
+      "page": "https://www.lyricopera.org/shows/seating-chart/",
+      "credit": "Darris Lee Harris Photography, Todd Rosenberg, Lyric Opera of Chicago (page credits)",
+      "caution": "Official page says seat views reflect OLD seating plan"
+    },
+    {
+      "local": "lyric-main-g17.jpg",
+      "label": "Legacy seat view G17 \u2014 near side orchestra",
+      "url": "https://www.lyricopera.org/globalassets/your-visit/seating-chart/main-floor/view_from_seat_mf1_g17_750x500.jpg",
+      "page": "https://www.lyricopera.org/shows/seating-chart/",
+      "credit": "Darris Lee Harris Photography, Todd Rosenberg, Lyric Opera of Chicago (page credits)",
+      "caution": "Official page says seat views reflect OLD seating plan"
+    },
+    {
+      "local": "lyric-main-mm35.jpg",
+      "label": "Legacy rear orchestra view",
+      "url": "https://www.lyricopera.org/globalassets/your-visit/seating-chart/main-floor/view_from_seat_mf3_mm35_750x500.jpg",
+      "page": "https://www.lyricopera.org/shows/seating-chart/",
+      "credit": "Darris Lee Harris Photography, Todd Rosenberg, Lyric Opera of Chicago (page credits)",
+      "caution": "Official page says seat views reflect OLD seating plan"
+    },
+    {
+      "local": "lyric-first-balcony.jpg",
+      "label": "Legacy first balcony view",
+      "url": "https://www.lyricopera.org/globalassets/your-visit/seating-chart/first-balcony/view_from_seat_fb1_c106_750x500.jpg",
+      "page": "https://www.lyricopera.org/shows/seating-chart/",
+      "credit": "Darris Lee Harris Photography, Todd Rosenberg, Lyric Opera of Chicago (page credits)",
+      "caution": "Official page says seat views reflect OLD seating plan"
+    },
+    {
+      "local": "lyric-upper-balcony.jpg",
+      "label": "Legacy upper balcony view",
+      "url": "https://www.lyricopera.org/globalassets/your-visit/seating-chart/upper-balcony/view_from_seat_ub1_d105_750x500.jpg",
+      "page": "https://www.lyricopera.org/shows/seating-chart/",
+      "credit": "Darris Lee Harris Photography, Todd Rosenberg, Lyric Opera of Chicago (page credits)",
+      "caution": "Official page says seat views reflect OLD seating plan"
+    },
+    {
+      "local": "references/lyric-house-curtain.jpg",
+      "label": "Regular main curtain with lower silk fringe",
+      "url": "https://www.bruceduffie.com/plscurtain6.jpg",
+      "page": "https://www.bruceduffie.com/samaritani.html",
+      "credit": "Published with Bruce Duffie\u2019s Pier Luigi Samaritani interview; photographer not identified",
+      "caution": "Photographic reference for the regular house drape; date and exact measurements are not supplied."
+    }
+  ],
+  "text_sources": [
+    "https://www.lyricopera.org/shows/seating-chart/",
+    "https://www.lyricopera.org/about/history/lyric-opera-house-history/",
+    "https://www.lyricopera.org/about/private-events-and-rentals/",
+    "https://schulershook.com/projects/lyric-opera-seating-renovation",
+    "https://www.bruceduffie.com/samaritani.html",
+    "https://www.lyricopera.org/lyric-lately/your-seat-awaits/"
+  ],
+  "v5_reconstruction": {
+    "basis": "Renovated-house photograph for chairs and decorative surfaces; older stage-to-house photographs for fixed architecture, not present seat arrangement.",
+    "observed": [
+      "Lifted empty fixed-chair pans, copper molded upholstery, curved walnut shells and retained illuminated gilded aisle standards",
+      "Green veined wall insets, broken-pediment door crowns centered beneath curtain bays, reeded dado and flanking sconces",
+      "Scalloped gallery palmettes, dark painted soffits and shallow glass ceiling disks in stepped frames",
+      "Regular straight red house drape with a broad lower golden fringe; dark stage and operational masking"
+    ],
+    "inferred": [
+      "Fine profiles, material response, detailed fixture dimensions and exact joinery",
+      "Rail placement is a collision-checked continuous-aisle reconstruction, not a surveyed handrail plan",
+      "Pit furniture arrangement and stage masking are illustrative and vary by production",
+      "Chair widths adapt within approximate chart-derived row blocks to avoid overlap; not measured seating dimensions"
+    ]
+  }
+}

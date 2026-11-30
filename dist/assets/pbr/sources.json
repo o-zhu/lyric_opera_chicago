@@ -1,0 +1,108 @@
+{
+  "created": "2026-11-30",
+  "purpose": "Local material library for the Lyric Opera architectural interpretation",
+  "calibration": "Photograph-informed approximations. These are not measured venue BRDFs, photogrammetry, or scans of Lyric Opera surfaces. PBR maps describe plausible materials; architecture and color remain interpretive.",
+  "scanSources": [
+    {
+      "asset": "walnut_veneer",
+      "title": "Walnut Veneer",
+      "authors": {
+        "Jenelle van Heerden": "All"
+      },
+      "page": "https://polyhaven.com/a/walnut_veneer",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "physicalSourceSizeMillimeters": [
+        1799.9999523162842,
+        1799.9999523162842
+      ],
+      "files": {
+        "albedo": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/walnut_veneer/walnut_veneer_diff_1k.jpg",
+          "md5": "70e160b3d44d414728a2fb4194fde2a6",
+          "size": 496596
+        },
+        "normal": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/walnut_veneer/walnut_veneer_nor_gl_1k.png",
+          "md5": "ff48d6157ea0c32eb55f72d539b3d68d",
+          "size": 4810073
+        },
+        "roughness": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/walnut_veneer/walnut_veneer_rough_1k.png",
+          "md5": "9aa6d1393eaf591ee7ac9302d10e4106",
+          "size": 1787902
+        }
+      }
+    },
+    {
+      "asset": "velour_velvet",
+      "title": "Velour Velvet",
+      "authors": {
+        "colormass": "Photography",
+        "Rico Cilliers": "Processing"
+      },
+      "page": "https://polyhaven.com/a/velour_velvet",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "physicalSourceSizeMillimeters": [
+        284.22817052147235,
+        273.499995470047
+      ],
+      "files": {
+        "albedo": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/velour_velvet/velour_velvet_diff_1k.jpg",
+          "md5": "fa3a7ef3606bf7591b8f8577992e7228",
+          "size": 735556
+        },
+        "normal": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/velour_velvet/velour_velvet_nor_gl_1k.png",
+          "md5": "9301aebfc29e5495253b4cafe4af56ff",
+          "size": 5045826
+        },
+        "roughness": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/velour_velvet/velour_velvet_rough_1k.png",
+          "md5": "c6bcbc2412e00b14934e61364ec1dedc",
+          "size": 1928078
+        }
+      }
+    }
+  ],
+  "proceduralMaterials": {
+    "gilding": {
+      "patchMeters": 0.22,
+      "method": "Shallow periodic leaf wrinkles and correlated surface variation; height amplitude under 50 micrometers"
+    },
+    "plaster": {
+      "patchMeters": 0.4,
+      "method": "Intact smooth plaster micrograin; no invented damage"
+    },
+    "carpet": {
+      "patchMeters": 0.36,
+      "method": "Low cut-pile fiber clusters with directional lay; normal height under 0.25 mm"
+    },
+    "curtain": {
+      "patchMeters": 0.3,
+      "method": "Filtered orthogonal woven yarns with fine slub, separate from geometric folds"
+    }
+  },
+  "textureEncoding": {
+    "albedo": "sRGB WebP",
+    "normal": "OpenGL tangent-space RGB, linear PNG",
+    "roughness": "linear grayscale PNG; Three.js reads green channel"
+  },
+  "velvetModification": "Source red diffuse converted to neutral off-white variation; per-seat copper instance color multiplies exactly once. Original source normals/roughness retained.",
+  "referencePhotos": [
+    {
+      "url": "https://schulershook.com/projects/lyric-opera-seating-renovation",
+      "use": "Copper upholstery, walnut chair backs, gilding and carpet palette"
+    },
+    {
+      "url": "https://www.lyricopera.org/about/history/lyric-opera-house-history/",
+      "use": "Official architectural palette and history"
+    }
+  ],
+  "implementationReferences": [
+    "https://archive.threejs.org/docs/api/en/materials/MeshPhysicalMaterial.html",
+    "https://threejs.org/manual/en/color-management.html"
+  ]
+}

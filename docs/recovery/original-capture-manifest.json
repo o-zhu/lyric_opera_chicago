@@ -1,0 +1,415 @@
+{
+  "source": "https://lyric-opera-explorer.zhuou557737.chatgpt.site/",
+  "scope": "Published runtime; original workspace and unpublished files not included",
+  "files": [
+    {
+      "path": "dist/aisles.js",
+      "bytes": 6521,
+      "sha256": "3638b6369f4740f6312a74cc79ad479c97d5117f6c641c1780814b0905fd7b1e",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/architecture.js",
+      "bytes": 2338,
+      "sha256": "f16bc1023aaccaa1c79fc7c7d24e63b15a52106f0400eb94c9a961d5265e9097",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/assets/architecture-notes.json",
+      "bytes": 8949,
+      "sha256": "d0676961d351d18a6f24037c06d3158bbd8ddb5b83f455af5f3ec89f22d969fd",
+      "content_type": "application/json"
+    },
+    {
+      "path": "dist/assets/pbr/carpet-albedo.webp",
+      "bytes": 67200,
+      "sha256": "0207085d51686e524db62671306664a097d41542da2f53f523dd4c16bd7f01eb",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "dist/assets/pbr/carpet-normal.png",
+      "bytes": 892993,
+      "sha256": "01dca1329b554bba0065c4692befd7b09b628b83f66d17c9bae349266d1c2914",
+      "content_type": "image/png"
+    },
+    {
+      "path": "dist/assets/pbr/carpet-roughness.png",
+      "bytes": 208665,
+      "sha256": "6d4b8a74118d0b4e793979d4b2615ef7e19e60a4c5eb34afa32d0b1b7f58565c",
+      "content_type": "image/png"
+    },
+    {
+      "path": "dist/assets/pbr/curtain-albedo.webp",
+      "bytes": 10774,
+      "sha256": "c44b4aa953b4685216f108bb27ccd04d5cb29ff654eb236b4159f5171e4514f2",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "dist/assets/pbr/curtain-normal.png",
+      "bytes": 407377,
+      "sha256": "1f82c36c0f7fe38c2b2b9cd64becbad84485e0651fff3f06d3f36f221fe1643b",
+      "content_type": "image/png"
+    },
+    {
+      "path": "dist/assets/pbr/curtain-roughness.png",
+      "bytes": 249652,
+      "sha256": "4755ce2e4d0949745ab6841d41a64f3f50b88c0ab395db0519cbabb2888376d3",
+      "content_type": "image/png"
+    },
+    {
+      "path": "dist/assets/pbr/gilding-albedo.webp",
+      "bytes": 8056,
+      "sha256": "45fef3c47c9a6ce95b877cf2e3fdfb0599ea17a4782ebcac2c010099eba15640",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "dist/assets/pbr/gilding-normal.png",
+      "bytes": 278110,
+      "sha256": "59fc18f5282525a2814bd96a794da2d93d12294e5d18c164a6ca96cb0ed30e5c",
+      "content_type": "image/png"
+    },
+    {
+      "path": "dist/assets/pbr/gilding-roughness.png",
+      "bytes": 248308,
+      "sha256": "d0b327e54eca1ce5e8986c46a2b756fe5256bdcb4ec69760755a329110251c8d",
+      "content_type": "image/png"
+    },
+    {
+      "path": "dist/assets/pbr/plaster-albedo.webp",
+      "bytes": 4904,
+      "sha256": "3cc4d110419acc2edb86baad6af9e8696ac7b665f0af877533565a3ae216a549",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "dist/assets/pbr/plaster-normal.png",
+      "bytes": 599146,
+      "sha256": "bfb1f07209796a4a6c1b22d4e82300d5bc4ed133370ecd6999f1a0e57b72e75f",
+      "content_type": "image/png"
+    },
+    {
+      "path": "dist/assets/pbr/plaster-roughness.png",
+      "bytes": 269273,
+      "sha256": "101c069e8e734698f9c24c2c58ea15160cdbaafa284d84d52297237c1e8c1b60",
+      "content_type": "image/png"
+    },
+    {
+      "path": "dist/assets/pbr/sources.json",
+      "bytes": 4099,
+      "sha256": "af223d0fa5f4b34dcb5c47c186df9add2c0f77fbdb66391eb9b3d0827b1f4faa",
+      "content_type": "application/json"
+    },
+    {
+      "path": "dist/assets/pbr/velvet-albedo.webp",
+      "bytes": 98986,
+      "sha256": "18d89029ccff2e556b52ae190d894e7b36b49e792784b8f98f091bc3e2033e6c",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "dist/assets/pbr/velvet-normal.png",
+      "bytes": 1411210,
+      "sha256": "b74d56edb6ac6521891e22d0a97a72d53668f18a4703a90f49489fa3e44711ee",
+      "content_type": "image/png"
+    },
+    {
+      "path": "dist/assets/pbr/velvet-roughness.png",
+      "bytes": 813205,
+      "sha256": "4f666a8eda7e2e484ed43aa5397f1729082d5db2f959a3d20e9b59753b559a3c",
+      "content_type": "image/png"
+    },
+    {
+      "path": "dist/assets/pbr/walnut-albedo.webp",
+      "bytes": 141338,
+      "sha256": "0bc62d44f6c4aba178073125d31b1cf5c49d8ccf1a0c5f9394d53005c80ed550",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "dist/assets/pbr/walnut-normal.png",
+      "bytes": 980415,
+      "sha256": "274263d070eb32a9e976c776a934071c1d618ca2ae96309e4f8c2399e227172a",
+      "content_type": "image/png"
+    },
+    {
+      "path": "dist/assets/pbr/walnut-roughness.png",
+      "bytes": 501890,
+      "sha256": "4b584c501c046727ac293fbabe193de80bb1cfabe1aea0c1b7ec0c839484b95e",
+      "content_type": "image/png"
+    },
+    {
+      "path": "dist/assets/seating-data.json",
+      "bytes": 362239,
+      "sha256": "860241ef9724b1eeca62542cd0db43c9fd43d50ec97c390c5a07648ddd8fcb8b",
+      "content_type": "application/json"
+    },
+    {
+      "path": "dist/balconies.js",
+      "bytes": 16186,
+      "sha256": "2348184a9e487e4e6f6690b3bc3b7e4231f6c8d002b3c519a2aa1ae53b2e538a",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/batching.js",
+      "bytes": 8484,
+      "sha256": "05f6e7e8608db62f48c138312e6f1a895685c12e47b5bfdde1e8dad62148e4d0",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/chairs.js",
+      "bytes": 10430,
+      "sha256": "c3bfafbaf3732a82f4544ee172d87c1a15132a7456603f976effc4f1e03cc382",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/decor.js",
+      "bytes": 26198,
+      "sha256": "0061f14ca08ae8ee72298b1a84c07744c446b6e48a2542ba6b8ef0e157443536",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/index.html",
+      "bytes": 19761,
+      "sha256": "9cf5e8b26df4e2fe8e5a27a7b4b8ec6fca329e0ec0d3556908718ee12a0ad2ad",
+      "content_type": "text/html"
+    },
+    {
+      "path": "dist/lighting.js",
+      "bytes": 6057,
+      "sha256": "a85a9fbb42b32285b6bba93c1b780f20d1ab4cd1b417e7687005c825263d9562",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/main.js",
+      "bytes": 28004,
+      "sha256": "a622fb80a9e50f7f6060c027c5d2972b242295c9dcb425e8a9a0964312b461a4",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/materials.js",
+      "bytes": 8007,
+      "sha256": "c3d942f8b5d0bd8aaf96b26fef9cc818f017864ff0ebe70cfb8b7b987a34d033",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/navigation.js",
+      "bytes": 10884,
+      "sha256": "8fb4fad3fa31f48e0e32c24f7ebb48af3ec5915185a5454d176b51e4f9c914e2",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/ornament.js",
+      "bytes": 14733,
+      "sha256": "f0bedbf5e8314959326335b77992bb04564f73404df0a1a5785cff2e65a17d15",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/proscenium.js",
+      "bytes": 24721,
+      "sha256": "890004e7766c8677380ed5a61503897e597f15abde7406a5b58c28622dd9318c",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/proximity.js",
+      "bytes": 9113,
+      "sha256": "571bd9d7357853aab3d0e42e23585524ae57a4a8c2ac1392f89c5b1abed26dc6",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/rendering.js",
+      "bytes": 5080,
+      "sha256": "b36454989dd5c1354485b2e8474ff9d9788b348fd0e6e714c23583eb9241864e",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/seats.js",
+      "bytes": 8225,
+      "sha256": "57ca87facfde6c29d0d16e69ba3a7ddc76078d62b8cf524351cfeadbdb64921a",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/soft-shadows.js",
+      "bytes": 7019,
+      "sha256": "6e43eb8cf132b494933436398751fdf1ab0f9bd6221514afb750e9fdaff60ab5",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/stage-details.js",
+      "bytes": 13375,
+      "sha256": "86da080ddb6b10e828a64f3df445fd4b0ad57b6a08012eb6d41a4f3b06896ab8",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/style.css",
+      "bytes": 20418,
+      "sha256": "d43286ba2c8ea22ec06382409f468b6132d8739a1b11d2d1b1fcc0000ab4497f",
+      "content_type": "text/css"
+    },
+    {
+      "path": "dist/theatre.js",
+      "bytes": 13806,
+      "sha256": "5bd92dfdfcb9789a9348dcaf29abf06435325ac7e679833e5a30c72098a13cb6",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/touch-input.js",
+      "bytes": 4610,
+      "sha256": "d0745a2703b5757b7005b8d6db90d1badfba4991721a8a9501a0a97c3d718169",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/THREE-LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
+      "content_type": "text/plain"
+    },
+    {
+      "path": "dist/vendor/controls/OrbitControls.js",
+      "bytes": 32134,
+      "sha256": "80efaadea4f8a636a65fb0bd08bfef62f3d93a0bb94e2e7500f23176c5c07f4e",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/environments/RoomEnvironment.js",
+      "bytes": 3606,
+      "sha256": "85869bdd22f7cf0b22e68dcefe6cb710480af0f5c901a76f7a7764fd07fc8014",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/lights/RectAreaLightTexturesLib.js",
+      "bytes": 314097,
+      "sha256": "438c9aa76f101f1f515e09ce674fb062a3ea04d33fc2d0320b0b9755fd17f5d2",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/lights/RectAreaLightUniformsLib.js",
+      "bytes": 516,
+      "sha256": "b35b74887bd558a05cd39be33e278a37852187591161f10ad5d96c9c2893343c",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/math/SimplexNoise.js",
+      "bytes": 14351,
+      "sha256": "9b8d541b77b0ddc79afaa6a1de8941452c191b8b9006f04e7b8fc422e2b263f7",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/postprocessing/EffectComposer.js",
+      "bytes": 4651,
+      "sha256": "d234e578618fa816955ebdc059c049c577e203e650e33cf22bde3f232c29e669",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/postprocessing/GTAOPass.js",
+      "bytes": 16582,
+      "sha256": "980b036767c439cf2aadd0e869b2e51b2ec00736a75a5ad1bb69dddb03254fe8",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/postprocessing/MaskPass.js",
+      "bytes": 2231,
+      "sha256": "328cf7db0da5d9be83ffe39d54b01d5ac1fddf108cc98182ddbb056f5c8b537f",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/postprocessing/OutputPass.js",
+      "bytes": 2524,
+      "sha256": "32f879d2179087676631c799857a885586b3cdd13b9731bd3b13f06428bd58b7",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/postprocessing/Pass.js",
+      "bytes": 1706,
+      "sha256": "b3c6128340eaa37e40a6a2f1b738e894c855239417d50959759b34a2b5e89f92",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/postprocessing/RenderPass.js",
+      "bytes": 1941,
+      "sha256": "6c9b8a539ea16e898f65e4760f14937ef9ea94043bd9842c141e0301f41903e8",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/postprocessing/ShaderPass.js",
+      "bytes": 1576,
+      "sha256": "3b28a1ee27e0eb96c0eab137a1f442ccf127a926904eced2d51e125ec44af781",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/postprocessing/UnrealBloomPass.js",
+      "bytes": 12410,
+      "sha256": "3bd23a1097af75c7002d0ffc21a6c14f45c4dd701dbaf737030dfc61fb7c64d9",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/shaders/CopyShader.js",
+      "bytes": 571,
+      "sha256": "4e3346db194db56a596cd074e9bdb39fb5eb52040c333e0d29dc4eb1324d3b1d",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/shaders/FXAAShader.js",
+      "bytes": 6621,
+      "sha256": "b2c45ad02565a8e6b6fe8e11de18a4f25294fb845777d20651592864614ae310",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/shaders/GTAOShader.js",
+      "bytes": 12990,
+      "sha256": "e1f5dd89bca4ee679a4aca50c3ef3513926be71f6860c38e31a62cc9d7120b39",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/shaders/LuminosityHighPassShader.js",
+      "bytes": 1147,
+      "sha256": "9f4866f9abb2d96fd83eec46ba4bf2165b22155a7a37ff425c0f60eba18007cb",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/shaders/OutputShader.js",
+      "bytes": 1490,
+      "sha256": "4944cecd49c0d4d1520a4d927bde8a590fd43f041ee913252b9451855a01d0f0",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/shaders/PoissonDenoiseShader.js",
+      "bytes": 6614,
+      "sha256": "3dab419b23529f8fd59e2713458502f9f51d2dd3af3e1285dc671fcc451d49fb",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/vendor/three.module.js",
+      "bytes": 691648,
+      "sha256": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "dist/wall-details.js",
+      "bytes": 8920,
+      "sha256": "e39abfe25f9dee7ddc873338091de33eba9831b3bd50e3b2c5e595b925912003",
+      "content_type": "text/javascript"
+    }
+  ],
+  "failed": [
+    {
+      "path": "vendor/,n.map",
+      "error": "HTML fallback instead of asset"
+    }
+  ],
+  "skipped_reference_assets": [
+    "assets/lyric-cac.jpg",
+    "assets/lyric-first-balcony.jpg",
+    "assets/lyric-joffrey.jpg",
+    "assets/lyric-main-b20.jpg",
+    "assets/lyric-main-g17.jpg",
+    "assets/lyric-main-mm35.jpg",
+    "assets/lyric-official.jpg",
+    "assets/lyric-renovated.jpg",
+    "assets/lyric-seating-chart.pdf",
+    "assets/lyric-upper-balcony.jpg",
+    "assets/references/deep3ds-ceiling-plan-022-1.jpg",
+    "assets/references/deep3ds-section-009.jpg",
+    "assets/references/deep3ds-section-011.jpg",
+    "assets/references/lyric-house-curtain.jpg"
+  ],
+  "total_bytes": 8970166,
+  "missing_required": [],
+  "path_cap_reached": false
+}
