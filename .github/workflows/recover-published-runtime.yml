@@ -1,4 +1,4 @@
-name: Recover published Lyric Opera runtime
+name: Recover and validate published Lyric Opera runtime
 on:
   push:
     branches:
@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/recover-published-runtime.yml
       - tools/recovery/capture-public.py
+      - tools/recovery/repair-runtime.py
   workflow_dispatch:
 
 permissions:
@@ -14,19 +15,79 @@ permissions:
 jobs:
   recover:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Recover publicly served application
-        id: capture
+      - name: Capture and hash original public runtime
         run: python3 tools/recovery/capture-public.py
-      - name: Preserve recovered files and failure manifest
+      - name: Apply narrowly scoped repair
+        run: python3 tools/recovery/repair-runtime.py
+      - name: Link every browser ES module and verify all data and maps
+        run: node --experimental-vm-modules tools/check-runtime.mjs recovery-output/dist
+      - name: Archive repaired runtime
+        uses: actions/upload-artifact@v4
+        with:
+          name: lyric-opera-repaired-runtime
+          path: recovery-output/
+          if-no-files-found: error
+          retention-days: 30
+
+  persist:
+    needs: recover
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: lyric-opera-repaired-runtime
+          path: restored
+      - name: Commit the recovered and repaired source on the recovery branch
+        run: |
+          test "$(git branch --show-current)" = recovery/published-runtime
+          test -f restored/dist/index.html
+          test -f restored/dist/startup.js
+          mkdir -p dist docs/recovery
+          cp -a restored/dist/. dist/
+          cp restored/recovery-manifest.json docs/recovery/original-capture-manifest.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add dist docs/recovery/original-capture-manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Restore original deployed auditorium runtime and fix startup'
+            git push origin HEAD:refs/heads/recovery/published-runtime
+          fi
+          git rev-parse HEAD
+
+  browser:
+    needs: recover
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: lyric-opera-repaired-runtime
+          path: restored
+      - name: Set up browser test dependency
+        run: npm install --prefix "$RUNNER_TEMP/lyric-browser" --no-save --ignore-scripts playwright-core@1.51.1
+      - name: Test rendered first frame and seat interaction
+        run: |
+          mkdir -p dist
+          cp -a restored/dist/. dist/
+          export PLAYWRIGHT_CORE="$RUNNER_TEMP/lyric-browser/node_modules/playwright-core"
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node tools/recovery/browser-smoke.cjs
+      - name: Preserve browser screenshot
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lyric-opera-runtime-recovery
-          path: recovery-output/
-          if-no-files-found: error
-          retention-days: 7
+          name: lyric-opera-browser-smoke
+          path: lyric-opera-browser-smoke.png
+          if-no-files-found: ignore
+          retention-days: 30
