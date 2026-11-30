@@ -1,0 +1,32 @@
+name: Recover published Lyric Opera runtime
+on:
+  push:
+    branches:
+      - recovery/published-runtime
+    paths:
+      - .github/workflows/recover-published-runtime.yml
+      - tools/recovery/capture-public.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover publicly served application
+        id: capture
+        run: python3 tools/recovery/capture-public.py
+      - name: Preserve recovered files and failure manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lyric-opera-runtime-recovery
+          path: recovery-output/
+          if-no-files-found: error
+          retention-days: 7
