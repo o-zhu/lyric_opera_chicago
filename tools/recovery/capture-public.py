@@ -11,7 +11,8 @@ ORIGIN=urllib.parse.urlsplit(ROOT).netloc
 OUT=Path("recovery-output")
 EXT=re.compile(r"\.(?:m?js|css|json|map|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|otf|bin|glb|gltf|hdr|ktx2|wasm|txt|html)$",re.I)
 SOURCE=re.compile(r"\.(?:m?js|css|json|html|txt|svg)$",re.I)
-KNOWN="""startup.js main.js architecture.js balconies.js aisles.js batching.js theatre.js seats.js chairs.js stage-details.js proscenium.js materials.js lighting.js rendering.js soft-shadows.js proximity.js navigation.js touch-input.js decor.js ornament.js wall-details.js assets/seating-data.json assets/architecture-notes.json assets/pbr/sources.json vendor/THREE-LICENSE.txt""".split()
+KNOWN="""main.js architecture.js balconies.js aisles.js batching.js theatre.js seats.js chairs.js stage-details.js proscenium.js materials.js lighting.js rendering.js soft-shadows.js proximity.js navigation.js touch-input.js decor.js ornament.js wall-details.js assets/seating-data.json assets/architecture-notes.json assets/pbr/sources.json vendor/THREE-LICENSE.txt""".split()
+KNOWN += [f"assets/pbr/{name}-{role}.{ext}" for name in ("walnut","velvet","gilding","plaster","carpet","curtain") for role,ext in (("albedo","webp"),("normal","png"),("roughness","png"))]
 MAX_FILE=32*1024*1024
 MAX_TOTAL=250*1024*1024
 MAX_PATHS=1500
@@ -126,7 +127,7 @@ def main():
                 for result in pool.map(fetch,batch):accept(result)
                 print(f"Captured {len(files)} files; {len(failed)} failures; {len(q)} queued",flush=True)
     present={f["path"] for f in files}
-    mandatory=["dist/index.html","dist/main.js","dist/assets/seating-data.json"]
+    mandatory=["dist/index.html","dist/main.js","dist/assets/seating-data.json"] + ["dist/"+p for p in KNOWN if p.startswith("assets/pbr/") and p!="assets/pbr/sources.json"]
     summary={"source":ROOT,"scope":"Published runtime; original workspace and unpublished files not included","files":sorted(files,key=lambda f:f["path"]),"failed":failed,"skipped_reference_assets":sorted(skipped),"total_bytes":total,"missing_required":[x for x in mandatory if x not in present],"path_cap_reached":len(seen)>=MAX_PATHS}
     (OUT/"recovery-manifest.json").write_text(json.dumps(summary,indent=2)+"\n")
     print(json.dumps({k:v for k,v in summary.items() if k!="files"},indent=2))
