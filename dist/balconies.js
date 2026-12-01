@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from './vendor/utils/BufferGeometryUtils.js';
 import { ARCH } from './architecture.js';
+import { applyFloorUV } from './flooring.js';
 import { leafGeometry } from './ornament.js';
 import { AISLE, galleryAisles, railSegments, stairTreads, segmentClearance } from './aisles.js';
 
@@ -36,7 +37,7 @@ function frontOrnament(M){
  return [...parts].map(([material,geos])=>{const geometry=mergeGeometries(geos,false);geos.forEach(g=>g.dispose());return{geometry,material};});
 }
 
-function buildAisleFurniture(g,name,seats,curves,M){
+function buildAisleFurniture(g,name,seats,curves,M,stairCarpet){
  const localSeats=seats.filter(s=>s.level===name),layout=galleryAisles(seats,name),d=ARCH.tiers[name];
  const railItems=[],joints=[],posts=[],anchors=[],collars=[],allSegments=[],allTreads=[];
  const cylinder=new THREE.CylinderGeometry(1,1,1,10,1),sphere=new THREE.SphereGeometry(1,8,6);
@@ -54,7 +55,7 @@ function buildAisleFurniture(g,name,seats,curves,M){
   for(const p of [segments[0].a,segments.at(-1).b])railItems.push(rodItem(V(p.x,p.y-.14,p.z),V(p.x,p.y,p.z),AISLE.railRadius));
   const treads=stairTreads(path,localSeats,d.step,curves);allTreads.push(...treads);
   for(const t of treads){
-   const tread=box(g,M.carpet,t.x,t.y,t.z,t.width,t.height,t.depth,t.angle);tread.name=name+' intermediate aisle tread';tread.userData.proximitySurface=true;
+   const tread=box(g,stairCarpet,t.x,t.y,t.z,t.width,t.height,t.depth,t.angle);tread.name=name+' intermediate aisle tread';tread.userData.proximitySurface=true;
    // The metal nose belongs to the exposed DOWNHILL edge, clear of chairs.
    const dz=-t.depth/2+.012,nx=t.x+Math.sin(t.angle)*dz,nz=t.z+Math.cos(t.angle)*dz;
    box(g,M.bronze,nx,t.y+t.height/2+.004,nz,t.width,.009,.024,t.angle).name='Stair-edge nosing';
@@ -72,7 +73,7 @@ function buildAisleFurniture(g,name,seats,curves,M){
 function surface(g,fn,material,nu=80,nv=1,reverse=false){
  const p=[],uv=[],ids=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const x=fn(-1+2*i/nu,j/nv);p.push(...x);uv.push(i/nu,j/nv);}
  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;ids.push(...(reverse?[a,b,c,b,d,c]:[a,c,b,b,c,d]));}
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(ids);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.userData.proximitySurface=true;g.add(mesh);return mesh;
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(ids);geo.computeVertexNormals();applyFloorUV(geo,material);const mesh=new THREE.Mesh(geo,material);mesh.userData.proximitySurface=true;g.add(mesh);return mesh;
 }
 export function fitRow(list){
  const a=Array.from({length:3},()=>[0,0,0,0]);for(const s of list){const q=[1,s.x,s.x*s.x];for(let i=0;i<3;i++){for(let j=0;j<3;j++)a[i][j]+=q[i]*q[j];a[i][3]+=q[i]*s.z;}}
@@ -91,7 +92,7 @@ export function calibrateSeats(seats){
  return seats;
 }
 
-export function buildBalconies({materials:M,seats}){
+export function buildBalconies({materials:M,seats,floorFinishes}){
  const group=new THREE.Group();group.name='Drawing-based curved balcony structures';const tierGroups={},boxSeats=[];
  const underside=M.rose.clone();underside.name='Rose-brown painted balcony soffit';underside.color.set(0x705041);underside.metalness=.08;underside.roughness=.65;underside.side=THREE.DoubleSide;
  const fascia=M.gold.clone();fascia.side=THREE.DoubleSide;
@@ -136,7 +137,7 @@ export function buildBalconies({materials:M,seats}){
   if(name!=='box')for(let r=0;r<d.rows;r++){
    const ya=d.y+r*d.step,fa=r===0?fz:(x=>(curves[r-1](x)+curves[r](x))/2),ba=r===d.rows-1?(()=>d.rearZ+.25):(x=>(curves[r](x)+curves[r+1](x))/2);
    const zAt=(x,t)=>THREE.MathUtils.lerp(fa(x),Math.max(fa(x)+.01,ba(x)),t);
-   surface(g,(u,t)=>fanPoint(u,t,zAt,()=>ya),M.carpet);
+   surface(g,(u,t)=>fanPoint(u,t,zAt,()=>ya),floorFinishes.materials[name]);
    if(r>0)surface(g,(u,t)=>fanPoint(u,t,(x)=>fa(x),()=>ya-d.step+t*d.step),M.walnut,80,1,true);
   }
   else{
@@ -144,7 +145,7 @@ export function buildBalconies({materials:M,seats}){
    // Chairs remain illustrative and unnumbered; portable-seat positions vary.
    for(const rank of [0,1]){
     const count=rank===0?17:14,rankY=d.y+rank*1.60,rankOffset=rank*4.05,span=rank===0?30.1:29.3;
-    surface(g,(u,t)=>fanPoint(u,t,(x,t)=>fz(x)+rankOffset+t*3.7,()=>rankY),M.carpet);
+    surface(g,(u,t)=>fanPoint(u,t,(x,t)=>fz(x)+rankOffset+t*3.7,()=>rankY),floorFinishes.box);
     for(let i=0;i<count;i++){
      const x=(i+.5-count/2)*span/count,fx=fz(x)+rankOffset,w=span/count;
      for(const xx of [x-w/2,x+w/2]){const partitionZ=fz(xx)+rankOffset+1.85;box(g,M.walnut,xx,rankY+.44,partitionZ,.055,.88,3.65);box(g,M.curtain,xx,rankY+.91,partitionZ,.08,.09,3.65);}
@@ -160,7 +161,7 @@ export function buildBalconies({materials:M,seats}){
     }
    }
    surface(g,(u,t)=>fanPoint(u,t,(x,t)=>fz(x)+3.7+.35*t,()=>d.y+1.6*t),M.walnut);
-   surface(g,(u,t)=>fanPoint(u,t,(x,t)=>THREE.MathUtils.lerp(fz(x)+7.75,43.2,t),()=>d.y+1.6),M.carpet);
+   surface(g,(u,t)=>fanPoint(u,t,(x,t)=>THREE.MathUtils.lerp(fz(x)+7.75,43.2,t),()=>d.y+1.6),floorFinishes.box);
   }
   // The photograph shows a narrow red padded cap, a finely reeded gold
   // fascia, and sculpted green-and-gold shell fans rather than flat sunbursts.
@@ -210,7 +211,7 @@ export function buildBalconies({materials:M,seats}){
   batch(g,leaf,M.goldLight,soffitLeaves,'Soffit leaf borders');
   batch(g,unit,M.bronze,lampPlates,'Square soffit fixture housings');batch(g,octagonGeo,M.gold,lampSteps,'Octagonal fixture steps');
   batch(g,bezelGeo,M.goldLight,lampRings,'Opal fixture bezels');batch(g,domeGeo,M.lamp,lamps,'Shallow opal soffit diffusers');batch(g,domeGeo,M.bronze,lampBosses,'Small diffuser retaining bosses');
-  if(name!=='box')buildAisleFurniture(g,name,seats,curves,M);
+  if(name!=='box')buildAisleFurniture(g,name,seats,curves,M,floorFinishes.stair);
  }
  group.userData.architectureSources=['Deep3Ds Sheet 009','Deep3Ds Sheet 011','Lyric current box seating chart','Lyric renovated-house photograph: palmettes, soffits and opal fixtures','Lyric upper-balcony architectural viewpoints: simple aisle handrails'];
  group.userData.boxCompartments=31;

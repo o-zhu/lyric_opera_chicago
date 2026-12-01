@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { floorMountMatrix } from './flooring.js';
 import {CHAIR_ENVELOPE,createChairGeometries,createBoxChairGeometries,createAisleStandardGeometries,panPoseMatrix} from './chairs.js';
 
 /** Copper upholstery, raised gravity-lift pans, original lit aisle standards,
@@ -51,7 +52,8 @@ export function buildSeats({allSeats=[],materials={}}={}) {
     if(isBox)continue;
     const panWood=batch(parent,g.panWood,M.shell,ss,'raised bent walnut pan',null,raisedPan);
     const panPipe=batch(parent,g.panPipe,pipingMaterial,ss,'cushion welt',pipingColors,raisedPan);
-    batch(parent,g.metal,M.iron,ss,'steel standards and grounded feet');
+    batch(parent,g.metal,M.iron,ss,'upright steel chair standards');
+    batch(parent,g.feet,M.iron,ss,'floor-conforming steel mounting plates',null,ss.map(s=>floorMountMatrix(s,widths.get(s)||1)));
     ss.forEach((s,i)=>panInstances.set(s,{i,meshes:[pan,panWood,panPipe]}));
     const endSeats=[],matrices=[];
     ss.forEach(s=>{for(const side of endMap.get(s)||[]) {
@@ -60,6 +62,7 @@ export function buildSeats({allSeats=[],materials={}}={}) {
       endSeats.push(s);matrices.push(m);aisleEnds++;
     }});
     batch(parent,end.base,standardBase,endSeats,'restored cast-metal aisle standards',null,matrices);
+    batch(parent,end.foot,standardBase,endSeats,'floor-conforming aisle standard feet',null,endSeats.map((s,i)=>floorMountMatrix(s,widths.get(s)||1).multiply(matrices[i])));
     batch(parent,end.gold,M.gold,endSeats,'reeded and scrolled gilded standards',null,matrices);
     const lamps=batch(parent,end.light,M.lamp,endSeats,'warm aisle LEDs',null,matrices);if(lamps)lamps.castShadow=false;
   }

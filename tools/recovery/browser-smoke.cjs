@@ -37,6 +37,7 @@ fs.mkdirSync(output,{recursive:true});
   await wait(()=>document.querySelector('#loader').classList.contains('loaded')||document.querySelector('#loader').classList.contains('failed'),null);
   const startup=await info();check('startup',startup||{status:await page.locator('#load-status').textContent()});
   assert(startup?.ready&&startup.numberedSeats===2988&&startup.drawCalls>0&&startup.triangles>0&&startup.firstFrameMs!==null,'first frame not proven');
+  assert.equal(startup.flooring?.strategy,'single-surface-atlas');assert.equal(startup.flooring.atlasSurfaces,37);assert.equal(startup.flooring.legacyOverlays,0);
   assert.equal(startup.quality,'light');assert(await page.locator('#loader').isHidden(),'loading overlay still visible');
   await picture('01-overview');
   await page.locator('#myseats-btn').click({timeout:30000});
