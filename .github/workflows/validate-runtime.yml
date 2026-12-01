@@ -1,0 +1,49 @@
+name: Validate recovered auditorium
+on:
+  push:
+    branches: [repair/progressive-startup, main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm run check
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned browser automation
+        run: npm install --prefix "$RUNNER_TEMP/lyric-browser" --no-save --ignore-scripts playwright-core@1.51.1
+      - name: Verify WebGL and real UI interactions
+        run: |
+          export PLAYWRIGHT_CORE="$RUNNER_TEMP/lyric-browser/node_modules/playwright-core"
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node tools/recovery/browser-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lyric-opera-browser-evidence
+          path: browser-evidence/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lyric-opera-validated-source
+          path: |
+            dist/
+            tools/
+            docs/
+            package.json
+            README.md
+            .github/workflows/
+          if-no-files-found: error

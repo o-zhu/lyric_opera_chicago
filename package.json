@@ -1,12 +1,13 @@
 {
   "name": "lyric-opera-chicago",
-  "version": "5.1.1",
+  "version": "5.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",
     "check": "node --experimental-vm-modules tools/check-runtime.mjs",
-    "test": "npm run check"
+    "test": "npm run check",
+    "test:browser": "node tools/recovery/browser-smoke.cjs"
   },
   "engines": {
     "node": ">=20"

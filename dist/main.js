@@ -12,6 +12,7 @@ const mobile=matchMedia('(max-width: 760px)').matches;
 const safeMode=new URLSearchParams(location.search).get('safe')==='1';
 const state={mode:'orbit',view:'overview',mapLevel:'main',cutaway:false,curtain:false,performance:false,tour:false,tourIndex:0,tourStart:0,speed:4,quality:'balanced',pointer:null,selected:null,moving:false};
 const keys=new Set();
+let renderDirty=true,renderStopped=false,firstFrameMs=null,lastFrameMs=null,renderedFrames=0,softwareRenderer=false,environmentState='not-started',environmentTimer=null,manualQuality=false,capturing=false;
 let movementPad=null,lookPointerId=null;
 let renderer,scene,camera,controls,composer,renderSystem,theatre,transition=null,tourTimer=null,toastTimer=null,last=0,frame=0,mapDirty=true,hoverTime=0;
 const motion=new THREE.Vector3();
@@ -154,10 +155,10 @@ function bindUI(){
  $('#cutaway-toggle').onchange=e=>{setCutaway(e.target.checked);$('#settings-dialog').close();};
  $('#figures-toggle').onchange=e=>{theatre.setScaleFigures(e.target.checked);if(e.target.checked&&!state.curtain){state.curtain=true;theatre.setCurtain(true);$('#curtain-toggle').checked=true;}};
  $('#fov').oninput=e=>{camera.fov=Number(e.target.value);camera.updateProjectionMatrix();$('#fov-value').value=camera.fov+'°';};$('#speed').oninput=e=>{state.speed=Number(e.target.value);$('#speed-value').value=state.speed+' m/s';};
- $('#quality').onchange=e=>setQuality(e.target.value);
+ $('#quality').onchange=e=>{manualQuality=true;setQuality(e.target.value);};
  $('#cinema-btn').onclick=()=>toggleCinema();$('#exit-cinema').onclick=()=>toggleCinema(false);
  $('#exposure').oninput=e=>{renderer.toneMappingExposure=Number(e.target.value);$('#exposure-value').value=Number(e.target.value).toFixed(2)+'×';};
- $('#reset-view').onclick=()=>{theatre.setLighting(false);theatre.setCurtain(false);theatre.setCutaway(false);theatre.setScaleFigures(false);state.performance=state.curtain=state.cutaway=false;$$('.switch-row input').forEach(e=>e.checked=false);renderer.toneMappingExposure=1.16;$('#exposure').value=1.16;$('#exposure-value').value='1.16×';state.speed=4;$('#speed').value=4;$('#speed-value').value='4 m/s';setQuality('balanced');$('#quality').value='balanced';$('#settings-dialog').close();goView('overview');};
+ $('#reset-view').onclick=()=>{theatre.setLighting(false);theatre.setCurtain(false);theatre.setCutaway(false);theatre.setScaleFigures(false);state.performance=state.curtain=state.cutaway=false;$$('.switch-row input').forEach(e=>e.checked=false);renderer.toneMappingExposure=1.16;$('#exposure').value=1.16;$('#exposure-value').value='1.16×';state.speed=4;$('#speed').value=4;$('#speed-value').value='4 m/s';manualQuality=true;setQuality(safeMode||mobile||softwareRenderer?'light':'balanced');$('#quality').value=state.quality;$('#settings-dialog').close();goView('overview');};
  $('#map-level').onchange=e=>{state.mapLevel=e.target.value;mapDirty=true;};$('#map-collapse').onclick=()=>{const hidden=$('#map-body').hidden=!$('#map-body').hidden;$('#map-collapse').textContent=hidden?'+':'−';};
  $$('#seat-switch button').forEach(b=>b.onclick=()=>selectSeat(theatre.seats.find(s=>s.level==='main'&&s.row==='F'&&s.number===Number(b.dataset.seat))));
  canvasMap.addEventListener('click',e=>{const r=canvasMap.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*canvasMap.width,y=(e.clientY-r.top)/r.height*canvasMap.height;const a=state.mapProjection;if(!a)return;let best=null,dist=Infinity;for(const s of theatre.allSeats.filter(s=>s.level===state.mapLevel)){const p=a.project(s.x,s.z),d=(p.x-x)**2+(p.y-y)**2;if(d<dist){dist=d;best=s;}}if(dist<100)selectSeat(best);});
@@ -198,35 +199,111 @@ function bindUI(){
  window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
  const suspendInput=()=>{clearMovement();endLook();};window.addEventListener('blur',suspendInput);window.addEventListener('pagehide',suspendInput);document.addEventListener('freeze',suspendInput);
  movementPad=bindMovementPad($('#move-pad'),{canStart:()=>state.mode==='fly'&&!anyDialog(),onStart:()=>{stopTour();cancelTransition();}});
- controls.addEventListener('change',()=>mapDirty=true);
+ // All existing controls remain; scene redraws are requested rather than continually submitted to the GPU.
+ controls.addEventListener('change',()=>{mapDirty=true;renderDirty=true;});
+ for(const event of ['click','input','change','wheel','pointerdown','pointerup','keydown','keyup'])document.addEventListener(event,()=>{renderDirty=true;},{passive:true,capture:true});
  window.addEventListener('resize',resize);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearMovement();endLook();stopTour();}last=performance.now();});
 }
 function toggleCinema(force){const enabled=typeof force==='boolean'?force:!document.body.classList.contains('cinema');document.body.classList.toggle('cinema',enabled);$('#cinema-btn').setAttribute('aria-pressed',String(enabled));$('#exit-cinema').hidden=!enabled;}
+function reportRenderError(error) {
+ renderStopped=true;clearTimeout(environmentTimer);
+ window.dispatchEvent(new CustomEvent('lyric:render-error',{detail:error instanceof Error?error:new Error(String(error))}));
+}
+function queueEnvironment(){
+ if(safeMode||state.quality==='light'||environmentState!=='not-started'||renderStopped)return;
+ environmentState='scheduled';
+ environmentTimer=setTimeout(async()=>{
+  if(renderStopped||state.quality==='light'){environmentState='not-started';return;}
+  // Do not change the renderer's state while the animation loop is rendering.
+  capturing=true;environmentState='capturing';
+  try{await renderSystem.captureEnvironment(theatre);environmentState='ready';}
+  catch(error){environmentState='unavailable';console.warn('Lyric reflection probe unavailable; retaining direct lighting.',error);}
+  finally{capturing=false;renderDirty=true;}
+ },1800);
+}
 function setQuality(q){
+ if(!['light','balanced','high'].includes(q))return;
+ if(q==='light'&&environmentState==='scheduled'){clearTimeout(environmentTimer);environmentState='not-started';}
  state.quality=q;const ratio=q==='high'?Math.min(devicePixelRatio,2):q==='light'?1:Math.min(devicePixelRatio,1.5);
  renderer.setPixelRatio(ratio);renderSystem.setQuality(q);theatre.lighting.setQuality(q);renderSystem.invalidateShadows();resize();
+ renderDirty=true;if(q!=='light')queueEnvironment();
 }
-function resize(){const w=viewport.clientWidth,h=viewport.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();renderSystem.resize(w,h);}
-function animate(t){if(document.hidden){requestAnimationFrame(animate);return;}const dt=Math.min((t-last)/1000,.045)||.016;last=t;
- if(transition){const a=transition,r=a.duration===0?1:Math.min(1,(t-a.start)/a.duration),u=r<.5?4*r*r*r:1-Math.pow(-2*r+2,3)/2;if(a.flightPath)a.flightPath.sample(u,camera.position);else camera.position.lerpVectors(a.p0,a.p1,u);camera.quaternion.slerpQuaternions(a.q0,a.q1,u);camera.fov=THREE.MathUtils.lerp(a.fov0,a.fov1,u);camera.updateProjectionMatrix();controls.target.lerpVectors(a.target0,a.target1,u);mapDirty=true;if(r===1){transition=null;if(state.mode==='fly')constrainFlightPosition(camera.position);controls.enabled=state.mode==='orbit';if(state.mode==='orbit')controls.update();}}
- else if(state.mode==='orbit')controls.update();moveCamera(dt);if(theatre.update(dt))renderSystem.invalidateShadows();
- const crossingStrength=theatre.crossing.update(camera,dt);renderSystem.ao.blendIntensity=.58*(1-.7*crossingStrength);
- if(state.tour)$('#tour-progress').style.width=Math.min(100,(t-state.tourStart)/80)+'%';
- if(state.quality==='light')renderer.render(scene,camera);else composer.render();if(frame%5===0&&(mapDirty||state.moving))renderMap();
- frame++;requestAnimationFrame(animate);
+function resize(){
+ const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);
+ renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+ if(state.quality!=='light')renderSystem.resize(w,h);
+ renderDirty=true;mapDirty=true;
+}
+function drawFrame(){
+ const start=performance.now();
+ if(state.quality==='light')renderer.render(scene,camera);else composer.render();
+ lastFrameMs=performance.now()-start;renderedFrames++;
+}
+async function completeFirstFrame(){
+ // Three r170 uses WebGL2. The fence proves queued rendering work completed,
+ // rather than trusting that WebGLRenderer.render merely submitted it.
+ const gl=renderer.getContext(),sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+ if(!sync)throw new Error('Could not create the first-frame GPU fence.');
+ const start=performance.now();gl.flush();
+ try{
+  for(;;){
+   if(gl.isContextLost())throw new Error('WebGL context lost during startup.');
+   const status=gl.clientWaitSync(sync,0,0);
+   if(status===gl.ALREADY_SIGNALED||status===gl.CONDITION_SATISFIED)return;
+   if(status===gl.WAIT_FAILED||performance.now()-start>35000)throw new Error('The first rendered frame did not complete on the GPU.');
+   await new Promise(resolve=>setTimeout(resolve,50));
+  }
+ }finally{gl.deleteSync(sync);}
+}
+function animate(t){
+ if(renderStopped)return;
+ if(document.hidden){requestAnimationFrame(animate);return;}
+ const dt=Math.min((t-last)/1000,.045)||.016;last=t;
+ try{
+  if(transition){const a=transition,r=a.duration===0?1:Math.min(1,(t-a.start)/a.duration),u=r<.5?4*r*r*r:1-Math.pow(-2*r+2,3)/2;if(a.flightPath)a.flightPath.sample(u,camera.position);else camera.position.lerpVectors(a.p0,a.p1,u);camera.quaternion.slerpQuaternions(a.q0,a.q1,u);camera.fov=THREE.MathUtils.lerp(a.fov0,a.fov1,u);camera.updateProjectionMatrix();controls.target.lerpVectors(a.target0,a.target1,u);mapDirty=true;if(r===1){transition=null;if(state.mode==='fly')constrainFlightPosition(camera.position);controls.enabled=state.mode==='orbit';if(state.mode==='orbit')controls.update();}}
+  else if(state.mode==='orbit')controls.update();
+  moveCamera(dt);
+  if(theatre.update(dt)){renderSystem.invalidateShadows();renderDirty=true;}
+  const previousCrossing=renderSystem.ao.blendIntensity;
+  const crossingStrength=theatre.crossing.update(camera,dt);renderSystem.ao.blendIntensity=.58*(1-.7*crossingStrength);
+  if(Math.abs(previousCrossing-renderSystem.ao.blendIntensity)>1e-8)renderDirty=true;
+  if(state.tour)$('#tour-progress').style.width=Math.min(100,(t-state.tourStart)/80)+'%';
+  if(mapDirty||state.moving){renderDirty=true;renderMap();}
+  if(renderDirty&&!capturing){drawFrame();renderDirty=false;}
+  frame++;requestAnimationFrame(animate);
+ }catch(error){reportRenderError(error);}
 }
 export async function boot(){
- try{
- renderer=new THREE.WebGLRenderer({antialias:!safeMode,powerPreference:safeMode?'default':'high-performance',alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);viewport.appendChild(renderer.domElement);
+ renderer=new THREE.WebGLRenderer({antialias:!safeMode&&!mobile,powerPreference:safeMode?'default':'high-performance',alpha:false});
+ renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);viewport.appendChild(renderer.domElement);
+ const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+ const rendererName=debug?String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)):'';
+ softwareRenderer=/swiftshader|llvmpipe|software|softpipe|lavapipe|basic render/i.test(rendererName);
+ renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();reportRenderError(new Error('WebGL context lost. Retry or use Lightweight mode.'));});
+ renderer.debug.onShaderError=(context,program,vs,fs)=>{throw new Error('Shader link failed: '+[context.getProgramInfoLog(program),context.getShaderInfoLog(vs),context.getShaderInfoLog(fs)].filter(Boolean).join(' ').slice(0,500));};
  scene=new THREE.Scene();scene.background=new THREE.Color(0x151310);scene.fog=new THREE.FogExp2(0x261d18,.0022);
  camera=new THREE.PerspectiveCamera(info.overview.fov,innerWidth/innerHeight,.08,180);camera.position.set(...info.overview.p);camera.lookAt(...info.overview.t);
  controls=new OrbitControls(camera,renderer.domElement);controls.target.set(...info.overview.t);controls.enableDamping=true;controls.dampingFactor=.065;controls.minDistance=.6;controls.maxDistance=100;controls.maxPolarAngle=Math.PI-.08;controls.minPolarAngle=.08;controls.rotateSpeed=.5;controls.zoomSpeed=.6;controls.panSpeed=.65;
  renderSystem=createRendering(renderer,scene,camera);composer=renderSystem.composer;
- $('#load-status').textContent='Weaving velvet, polishing walnut, and gilding the house…';theatre=await buildTheatre(scene,{renderer});theatre.crossing.patchNormalMaterial(renderSystem.ao.normalMaterial);bindUI();setQuality(safeMode||mobile?'light':'balanced');$('#quality').value=state.quality;
- $('#load-status').textContent='Capturing the auditorium’s light and reflections…';if(!safeMode){await renderSystem.captureEnvironment(theatre);await renderer.compileAsync(scene,camera);}$('#load-status').textContent='Rendering the first frame…';renderMap();animate(performance.now());
- 
- // Read-only state is useful for support; all interaction remains in visible controls.
- window.lyricExplorer={getInfo:()=>({ready:true,view:state.view,mode:state.mode,selected:state.selected?(state.selected.level==='box'?'box/representative-chair':`${state.selected.level}/${state.selected.row}/${state.selected.number}`):null,camera:camera.position.toArray(),insideRoom:insideFlightRoom(camera.position),heldDirections:[...(movementPad?.moves||[])],mapPosition:state.mapProjection?.project(camera.position.x,camera.position.z),crossing:theatre.crossing.getInfo(),numberedSeats:theatre.seats.length,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),version:'5.1.1-recovery'};
- }catch(error){throw error;}
+ $('#load-status').textContent='Weaving velvet, polishing walnut, and gilding the house…';
+ theatre=await buildTheatre(scene,{renderer});theatre.crossing.patchNormalMaterial(renderSystem.ao.normalMaterial);bindUI();
+ // Complete the entire original geometry and all textures, but do not block
+ // the first visible frame on a six-face reflection capture or postprocessing.
+ setQuality('light');$('#quality').value='light';
+ $('#load-status').textContent='Rendering the first frame…';
+ theatre.crossing.update(camera,0);renderMap();
+ const start=performance.now();drawFrame();
+ if(!renderer.info.render.calls||!renderer.info.render.triangles)throw new Error('The auditorium did not submit visible geometry.');
+ await completeFirstFrame();
+ if(renderStopped)throw new Error('WebGL stopped during startup.');
+ firstFrameMs=performance.now()-start;renderDirty=false;last=performance.now();
+ window.lyricExplorer={getInfo:()=>({ready:!renderStopped,view:state.view,mode:state.mode,quality:state.quality,selected:state.selected?(state.selected.level==='box'?'box/representative-chair':`${state.selected.level}/${state.selected.row}/${state.selected.number}`):null,camera:camera.position.toArray(),insideRoom:insideFlightRoom(camera.position),heldDirections:[...(movementPad?.moves||[])],mapPosition:state.mapProjection?.project(camera.position.x,camera.position.z),crossing:theatre.crossing.getInfo(),numberedSeats:theatre.seats.length,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderedFrames,firstFrameMs,lastFrameMs,softwareRenderer,environmentState,transitioning:!!transition}),version:'5.2.0-progressive'};
+ $('#load-status').textContent='Auditorium ready';
+ requestAnimationFrame(animate);
+ // Only auto-upgrade a responsive desktop renderer. Explicit quality controls
+ // remain available on every device; ?safe=1 suppresses the reflection capture.
+ if(!safeMode&&!mobile&&!softwareRenderer&&rendererName&&firstFrameMs<2000){
+  setTimeout(()=>{if(!manualQuality&&!renderStopped&&!document.hidden&&state.quality==='light'&&!state.moving&&!transition){setQuality('balanced');$('#quality').value='balanced';}},1500);
+ }
 }

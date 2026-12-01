@@ -27,3 +27,7 @@ button,#viewport canvas,.move-pad,.move-pad *{-webkit-user-select:none;user-sele
 /* Eight viewpoints remain reachable on tablet widths as well as phones. */
 .viewpoints{max-width:100%;overflow-x:auto;scrollbar-width:none}
 .viewpoints::-webkit-scrollbar{display:none}
+
+/* A completed loader must never intercept clicks while its fade finishes. */
+#loader.loaded{pointer-events:none;transition:opacity .2s,visibility .2s}
+@media(prefers-reduced-motion:reduce){#loader.loaded{transition:none}}

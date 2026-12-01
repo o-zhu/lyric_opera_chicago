@@ -63,6 +63,7 @@ export function createRendering(renderer, scene, camera) {
       const pmrem = new THREE.PMREMGenerator(renderer);
       const neutralRoom = new RoomEnvironment();
       const seed = pmrem.fromScene(neutralRoom,.08);
+      let captured = null;
       scene.environment = seed.texture;
       scene.environmentIntensity = .28;
       neutralRoom.dispose();
@@ -79,7 +80,7 @@ export function createRendering(renderer, scene, camera) {
       try {
         await renderer.compileAsync(scene,camera);
         probe.update(renderer,scene);
-        const captured = pmrem.fromCubemap(cubeTarget.texture);
+        captured = pmrem.fromCubemap(cubeTarget.texture);
         scene.environment = captured.texture;
         scene.environmentIntensity = .65;
         // Explicit maps preserve the different reflection strengths of wood,
@@ -98,7 +99,9 @@ export function createRendering(renderer, scene, camera) {
       } finally {
         renderer.toneMapping = tone;
         theatre.selectGroup.visible = ringVisible;
-        seed.dispose(); cubeTarget.dispose(); pmrem.dispose();
+        // If capture failed, the neutral seed is still the active environment.
+        if(captured && scene.environment === captured.texture)seed.dispose();
+        cubeTarget.dispose(); pmrem.dispose();
       }
     }
   };

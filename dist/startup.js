@@ -2,7 +2,7 @@
 (() => {
   const loader = document.getElementById('loader');
   const status = document.getElementById('load-status');
-  let ready = false, timedOut = false;
+  let ready = false;
   const controls = document.createElement('div');
   controls.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px;max-width:320px';
   const button = (label, action) => {
@@ -22,13 +22,15 @@
   const fail = (error) => {
     if (ready) return;
     console.error('Lyric Opera startup:',error);
+    loader.classList.remove('loaded');
     loader.classList.add('failed');
     status.textContent='The auditorium could not finish loading. '+String(error?.message||error).slice(0,300);
     if (!controls.isConnected) loader.append(controls);
   };
   const timeout=setTimeout(()=>{
-    timedOut=true;fail(new Error('Startup exceeded 45 seconds at: '+status.textContent));
+    fail(new Error('Startup exceeded 45 seconds at: '+status.textContent));
   },45000);
+  window.addEventListener('lyric:render-error',event=>{ready=false;clearTimeout(timeout);fail(event.detail);});
   // A slow but successful startup may recover from the timeout.
   (async()=>{
     try {
