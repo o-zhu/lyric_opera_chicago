@@ -25,18 +25,18 @@ export function createChairGeometries() {
     {frontDepth:-.054,backDepth:.033});
   const panWood=padded(roundedContour(.442,.463,.069,3),[[1,.026],[.945,.047]],panMap,
     {front:false,backDepth:.064});
-  const arms=[],metal=[];
+  const arms=[],metal=[],feet=[];
   for(const side of [-1,1]) {
     arms.push(padded(roundedContour(.057,.376,.026,1),[[.96,-.024],[1,.007]],
       (x,z,d)=>[x+side*.224,.628-d,z-.005],{frontDepth:-.027,backDepth:.010}));
     metal.push(beam([side*.173,.014,.130],[side*.173,.646,.063],.026,.042));
     metal.push(beam([side*.173,.445,.087],[side*.173,.445,-.054],.025,.035));
-    const foot=new THREE.BoxGeometry(.092,.012,.174);foot.translate(side*.173,.006,.127);metal.push(foot);
+    const foot=new THREE.BoxGeometry(.092,.018,.174);foot.translate(side*.173,.009,.127);feet.push(foot);
   }
   const axle=new THREE.CylinderGeometry(.023,.023,.372,8,1);
   axle.rotateZ(Math.PI/2);axle.translate(0,.445,-.054);metal.push(axle);
   return {
-    back, pan, wood:merge([shell,...arms]), panWood, metal:merge(metal),
+    back, pan, wood:merge([shell,...arms]), panWood, metal:merge(metal), feet:merge(feet),
     pipe:ribbon(contour,.956,.983,(x,y)=>backMap(x,y,-.022)),
     panPipe:ribbon(panContour,.955,.982,(x,y)=>panMap(x,y,-.011)),
   };
@@ -119,8 +119,8 @@ export function createAisleStandardGeometries() {
     ]);
     gold.push(new THREE.TubeGeometry(path,8,.0045,4,false));
   }
-  const foot=new THREE.BoxGeometry(.023,.030,.283);foot.translate(0,.015,-.025);base.push(foot);
-  return {base:merge(base),gold:merge(gold),light:merge(light)};
+  const foot=new THREE.BoxGeometry(.023,.030,.283);foot.translate(0,.015,-.025);
+  return {base:merge(base),foot,gold:merge(gold),light:merge(light)};
 }
 
 export function roundedContour(w,h,r,steps=2) {

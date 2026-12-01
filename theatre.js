@@ -5,6 +5,7 @@ import { buildLighting } from './lighting.js';
 import { buildStageSurround } from './proscenium.js';
 import { buildDecor } from './decor.js';
 import { ARCH, FLOOR } from './architecture.js';
+import { MAIN_FLOOR_OFFSET, MAIN_SEAT_OFFSET, floorSlope, createFloorFinishes, applyFloorUV } from './flooring.js';
 import { buildBalconies, calibrateSeats, fitRow } from './balconies.js';
 import { mergeStaticMeshes } from './batching.js';
 import { createBalconyCrossing, createSurfaceIndex } from './proximity.js';
@@ -39,6 +40,7 @@ export async function buildTheatre(scene,{renderer}={}){
  const M=await createMaterials({renderer});
  const data=await fetch('./assets/seating-data.json').then(r=>{if(!r.ok)throw new Error('Seat layout unavailable');return r.json();});
  const seats=calibrateSeats((data.seats||[]).map(s=>({...s})));
+ const floorFinishes=createFloorFinishes(M,seats,fitRow);
  const architecture=new THREE.Group(),floor=new THREE.Group(),stage=new THREE.Group(),walls=new THREE.Group();
  architecture.name='Decorative architecture';floor.name='Raked main floor';stage.name='Stage and pit';walls.name='Fan-shaped auditorium envelope';
  root.add(architecture,floor,stage,walls);
@@ -46,10 +48,11 @@ export async function buildTheatre(scene,{renderer}={}){
  const fp=new THREE.PlaneGeometry(2,1,80,64),ap=fp.attributes.position;
  for(let i=0;i<ap.count;i++){
   const u=ap.getX(i),t=ap.getY(i)+.5,start=5.48-1.65*u*u,z=THREE.MathUtils.lerp(start,ARCH.mainRearZ,t);
-  const w=z<7?11.4:ARCH.wallX(z),x=u*w;ap.setXYZ(i,x,FLOOR(z)-.06,z);
+  const w=z<7?11.4:ARCH.wallX(z),x=u*w;ap.setXYZ(i,x,FLOOR(z)+MAIN_FLOOR_OFFSET,z);
  }
  for(let i=0;i<fp.index.count;i+=3){const k=fp.index.getX(i+1);fp.index.setX(i+1,fp.index.getX(i+2));fp.index.setX(i+2,k);}fp.computeVertexNormals();
- const fm=new THREE.Mesh(fp,M.carpet);fm.name='Continuous main floor rake';floor.add(fm);
+ applyFloorUV(fp,floorFinishes.materials.main);
+ const fm=new THREE.Mesh(fp,floorFinishes.materials.main);fm.name='Continuous main floor rake / carpet and concrete finish';floor.add(fm);
  const sub=fp.clone(),sp=sub.attributes.position;for(let i=0;i<sp.count;i++)sp.setY(i,sp.getY(i)-.6);sub.computeVertexNormals();floor.add(new THREE.Mesh(sub,M.bronze));
  // Eight height changes and the widening walls are structural, not a painted effect.
  for(const b of ARCH.bays)for(const side of [-1,1]){
@@ -91,63 +94,22 @@ export async function buildTheatre(scene,{renderer}={}){
  const pitPts=[];for(let i=0;i<=64;i++){const x=-pit.halfWidth+i/64*pit.halfWidth*2;pitPts.push(v(x,.43,pitFront(x)));}
  for(let i=0;i<64;i++){const a=pitPts[i],b=pitPts[i+1];planeQuad([[a.x,pit.floorY,a.z],[b.x,pit.floorY,b.z],[b.x,.38,b.z],[a.x,.38,a.z]],M.walnut,stage);}
  stage.add(buildOrchestraPitDetails({materials:M,architecture:ARCH}));
- const {group:tiers,tierGroups,boxSeats}=buildBalconies({materials:M,seats});root.add(tiers);
+ const {group:tiers,tierGroups,boxSeats}=buildBalconies({materials:M,seats,floorFinishes});root.add(tiers);
  const allSeats=[...seats,...boxSeats];
- // Neutral under-seat surfaces reveal the red-carpet aisles, as in renovation photos.
- const underSeats=new THREE.Group();underSeats.name='Flooring beneath seating blocks';floor.add(underSeats);
- for(const level of ['main','first','upper']){
-  const ps=[],uv=[],ids=[];
-  const rowIds=[...new Set(seats.filter(s=>s.level===level).map(s=>s.rowIndex))].sort((a,b)=>a-b);
-  const curves=new Map(rowIds.map(r=>{const ss=seats.filter(s=>s.level===level&&s.rowIndex===r);return [r,ss.length>3?fitRow(ss):x=>ss[0].z];}));
-  const rowBlocks=new Map();
-  for(const row of rowIds){
-   const rowSeats=seats.filter(s=>s.level===level&&s.rowIndex===row).sort((a,b)=>a.x-b.x);
-   const blocks=[];let block=[];
-   for(const s of rowSeats){if(block.length&&s.x-block.at(-1).x>.76){blocks.push(block);block=[];}block.push(s);}if(block.length)blocks.push(block);
-   rowBlocks.set(row,blocks);
-  }
-  const bounds=block=>[block[0].x-.265,block.at(-1).x+.265];
-  function adjacentBlock(block,row,neighbor){
-   if(level!=='main'||!curves.has(neighbor))return null;
-   const a=bounds(block),mid=(a[0]+a[1])/2;
-   // Keep the broad main-floor cross aisle and block changes open. Only
-   // corresponding nearby edges may share a continuous carpet boundary.
-   if(Math.abs(curves.get(row)(mid)-curves.get(neighbor)(mid))>1.45)return null;
-   return rowBlocks.get(neighbor).find(candidate=>{
-    const b=bounds(candidate);return Math.abs(a[0]-b[0])<.58&&Math.abs(a[1]-b[1])<.58;
-   })||null;
-  }
-  for(const row of rowIds){
-   const surfaceZ=curves.get(row),previous=curves.get(row-1),next=curves.get(row+1),blocks=rowBlocks.get(row);
-   for(const block of blocks){
-    const a=block[0],b=block.at(-1),x0=a.x-.265,x1=b.x+.265,steps=Math.max(2,block.length),base=ps.length/3;
-    const previousBlock=adjacentBlock(block,row,row-1),nextBlock=adjacentBlock(block,row,row+1);
-    const edges=[previousBlock?bounds(previousBlock).map((x,i)=>(x+[x0,x1][i])/2):[x0,x1],nextBlock?bounds(nextBlock).map((x,i)=>(x+[x0,x1][i])/2):[x0,x1]];
-    for(let j=0;j<=steps;j++){
-     for(let side=0;side<2;side++){
-      const x=THREE.MathUtils.lerp(edges[side][0],edges[side][1],j/steps),z=surfaceZ(x);
-      const front=previous?Math.min(.48,(z-previous(x))*.5):.40,back=next?Math.min(.50,(next(x)-z)*.5):.40;
-      const zz=z+(side?back:-front),yy=level==='main'?FLOOR(zz)-.039:a.y+.012;
-      ps.push(x,yy,zz);uv.push(x/32,zz/32);
-     }
-     if(j<steps){const k=base+j*2;ids.push(k,k+1,k+2,k+1,k+3,k+2);}
-    }
-   }
-  }
-  const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));geom.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geom.setIndex(ids);geom.computeVertexNormals();
-  const m=new THREE.Mesh(geom,M.concrete);m.name=level+' painted concrete beneath chairs';m.receiveShadow=true;(level==='main'?underSeats:tierGroups[level]).add(m);
- }
- const {group:seatGroup,seatPickMeshes,seatGroups:groupFor,setOccupiedSeat:occupySeat}=buildSeats({allSeats,materials:M});groupFor.main.position.y=-.055;root.add(seatGroup);
+ // Carpet and painted concrete are encoded in the single physical floor finish.
+ const {group:seatGroup,seatPickMeshes,seatGroups:groupFor,setOccupiedSeat:occupySeat}=buildSeats({allSeats,materials:M});groupFor.main.position.y=MAIN_SEAT_OFFSET;root.add(seatGroup);
  const decor=buildDecor({materials:M});architecture.add(decor.group);
  const selectGroup=new THREE.Group();root.add(selectGroup);
  const ringMat=new THREE.MeshBasicMaterial({color:0x7ee9cb,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false});
- for(const s of seats.filter(s=>s.level==='main'&&s.row==='F'&&[103,104].includes(s.number))){const ring=new THREE.Mesh(new THREE.RingGeometry(.29,.33,36),ringMat);ring.rotation.x=-Math.PI/2;ring.position.set(s.x,s.y+.035,s.z);selectGroup.add(ring);}
+ for(const s of seats.filter(s=>s.level==='main'&&s.row==='F'&&[103,104].includes(s.number))){const ring=new THREE.Mesh(new THREE.RingGeometry(.29,.33,36),ringMat);ring.rotation.x=-Math.PI/2-Math.atan(floorSlope(s.z));ring.position.set(s.x,s.y+MAIN_FLOOR_OFFSET+.018,s.z);selectGroup.add(ring);}
  // Material-responsive lighting, soft sources and cached shadow maps.
  const lighting=buildLighting(scene,M,decor);
  let curtainTarget=0,curtainState=0,shadowsDirty=true;
- root.traverse(o=>{if(o.isMesh){const material=Array.isArray(o.material)?o.material[0]:o.material;const luminous=(material.emissiveIntensity||0)>1;const marker=!!material.transparent;o.castShadow=!luminous&&!marker;o.receiveShadow=!luminous&&!marker;}});
+ root.traverse(o=>{if(o.isMesh){const material=Array.isArray(o.material)?o.material[0]:o.material;const luminous=(material.emissiveIntensity||0)>1;const marker=!!material.transparent;o.castShadow=!luminous&&!marker&&!material.userData.floorAtlas&&!material.userData.floorWorldUV;o.receiveShadow=!luminous&&!marker;}});
  // Batch static architectural pieces while retaining the movable curtain,
  // optional figures, tier groups and independent cutaway visibility.
+ const floorDiagnostics={strategy:'single-surface-atlas',levels:floorFinishes.levels,atlasSurfaces:0,legacyOverlays:0};
+ root.traverse(o=>{if(o.isMesh){if(o.material?.userData?.floorAtlas)floorDiagnostics.atlasSurfaces++;if(/painted concrete beneath chairs/.test(o.name))floorDiagnostics.legacyOverlays++;}});
  const proximitySurfaces=[];tiers.traverse(o=>{if(o.userData.proximitySurface)proximitySurfaces.push(o);});
  const surfaceIndex=createSurfaceIndex(proximitySurfaces);
  const batching=[];
@@ -165,7 +127,7 @@ export async function buildTheatre(scene,{renderer}={}){
   const changed=shadowsDirty||Math.abs(previous-curtainState)>.00001;shadowsDirty=false;return changed;
  }
  const pickOccluders=[];root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.parent!==selectGroup)pickOccluders.push(o);});
- return {root,materials:M,seats,allSeats,seatPickMeshes,pickOccluders,tierGroups,seatGroups:groupFor,selectGroup,decor,lighting,crossing,metadata:{...data.metadata,architecture:ARCH.status},
+ return {root,materials:M,seats,allSeats,floorDiagnostics,seatPickMeshes,pickOccluders,tierGroups,seatGroups:groupFor,selectGroup,decor,lighting,crossing,metadata:{...data.metadata,architecture:ARCH.status},
   setLighting,setCutaway,update,setCurtain(open){curtainTarget=open?1:0;},setScaleFigures(b){scaleFigures.visible=b;shadowsDirty=true;},
   setOccupiedSeat(seat){const changed=occupySeat(seat);if(changed)shadowsDirty=true;return changed;},
   seatView(s){return {position:v(s.x,s.y+1.16,s.z+.02),target:v(0,3.6,-3),fov:64};}

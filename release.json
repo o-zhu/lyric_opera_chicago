@@ -1,8 +1,8 @@
 {
   "app": "Lyric Opera · Inside the House",
-  "version": "5.2.0",
-  "source_commit": "d69ef252eff519f678e53d435c1f573f755c7aea",
-  "source_dist_tree": "aeae8a487e792a720dbcf8da53f961e09055f2ff",
-  "validation_workflow": "https://github.com/o-zhu/lyric_opera_chicago/actions/runs/46553778063",
-  "deployment_notes": "All 66 source runtime files preserved; only index.html changed to use original publisher reference links instead of images/PDF hosted on the former ChatGPT site. This is a static GitHub Pages release. Hosting activation and live browser verification are separate."
+  "version": "5.3.0",
+  "source_commit": "d21280a26164705944ce3c7af13d475d09b6d5bb",
+  "source_dist_tree": "6433339fd37d692c9f31f3b77c5b2e871b8b6288",
+  "deployment_notes": "Continuous main and gallery floor finishes; world-mapped concrete and carpet, rake-fitted chair and aisle-standard mounting plates, and corrected carpet scale. Independent publisher reference links retained. Browser verification is tracked in GitHub Actions.",
+  "validation": "https://github.com/o-zhu/lyric_opera_chicago/actions"
 }
