@@ -31,7 +31,8 @@ fs.mkdirSync(output,{recursive:true});
   page.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|shader error|Lyric Opera startup/i.test(m.text()))errors.push(m.text());});
   page.on('requestfailed',r=>{if(r.url().startsWith(url))badRequests.push({url:r.url(),failure:r.failure()});});
   page.on('response',r=>{if(r.url().startsWith(url)&&r.status()>=400)badRequests.push({url:r.url(),status:r.status()});});
-  const u=new URL(url);u.searchParams.set('safe','1');
+  const u=new URL(url);if(process.env.LYRIC_SAFE_MODE==='0')u.searchParams.delete('safe');else u.searchParams.set('safe','1');
+  result.actualUrl=u.href;
   await page.goto(u.href,{waitUntil:'domcontentloaded',timeout:60000});
   await wait(()=>document.querySelector('#loader').classList.contains('loaded')||document.querySelector('#loader').classList.contains('failed'),null);
   const startup=await info();check('startup',startup||{status:await page.locator('#load-status').textContent()});
@@ -40,6 +41,9 @@ fs.mkdirSync(output,{recursive:true});
   await picture('01-overview');
   await page.locator('#myseats-btn').click({timeout:30000});
   await selected('main/F/104');check('F104',await info());await picture('02-F104');
+  if(process.env.LYRIC_STARTUP_ONLY==='1'){
+   assert.deepEqual(errors,[],'browser errors');assert.deepEqual(badRequests,[],'missing local runtime assets');result.passed=true;return;
+  }
   await page.locator('[data-seat="103"]').click({timeout:30000});
   await selected('main/F/103');check('F103',await info());await picture('03-F103');
   await page.locator('#orbit-mode').click({timeout:30000});assert.equal((await info()).mode,'orbit');

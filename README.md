@@ -4,7 +4,7 @@ An interactive, photo- and drawing-informed Three.js reconstruction of Chicago's
 Lyric Opera House. Explore the auditorium, choose among 2,988 numbered seats,
 compare Row F seats 103 and 104, or follow the architectural tour.
 
-## Current recovery candidate (5.2.0)
+## Recovered runtime (5.2.0)
 
 The full published runtime was recovered on November 30, 2026. The original
 recovery checkpoint is preserved at
@@ -23,8 +23,11 @@ See [the recovery record](docs/recovery/README.md),
 [the progressive repair record](docs/recovery/progressive-startup.md), and the
 [new browser validation workflow](https://github.com/o-zhu/lyric_opera_chicago/actions/runs/46552783576).
 The earlier browser test reached scene rendering but failed subsequent seat
-interaction; the new browser run must be reviewed before declaring this
-candidate validated. The ChatGPT-hosted site is a separate deployment:
+interaction; the progressive runtime passed the Chromium SwiftShader safe-mode
+browser checks on December 1, 2026 UTC, with all three rendering quality modes,
+seat selection, free flight and a mobile viewport. An ordinary-URL startup
+check is also included in CI. Native hardware/Safari and full reflection
+capture remain unverified. The ChatGPT-hosted site is a separate deployment:
 updating GitHub does not republish it.
 
 ## Run locally
@@ -35,7 +38,6 @@ the static application or dependency check.
 ```sh
 git clone https://github.com/o-zhu/lyric_opera_chicago.git
 cd lyric_opera_chicago
-git checkout repair/progressive-startup
 npm run check
 npm start
 ```

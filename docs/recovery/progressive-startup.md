@@ -30,6 +30,34 @@ construction failed.
 - No geometry, architectural reference, seating, texture, or vendor files changed.
 
 ## Validation and deployment status
-This is a candidate pending the new browser workflow. No claim is made that
-the original ChatGPT-hosted deployment has changed. The preserved reference
-images remain links, not copied files.
+The tested runtime commit was `5a125ebc2a15522df477d3606fd93f0772569dfe`.
+[Validation run 46552783576](https://github.com/o-zhu/lyric_opera_chicago/actions/runs/46552783576)
+completed successfully on December 1, 2026 UTC, both static and browser jobs.
+The local extracted source artifact also passed npm run check. All 41 linked
+ES modules, 2,988 numbered seats and 18 maps passed. Comparing the recovered
+and repaired dist trees, 62 of 66 runtime blobs are identical; only main.js,
+rendering.js, startup.js and style.css differ.
+
+Chromium / SwiftShader / 1024x768 / reduced motion / ?safe=1:
+
+| Check | Result |
+| --- | --- |
+| First-frame GPU completion | Passed, 21,265.6 ms (render/fence, excludes earlier scene construction) |
+| Overview geometry | 251 draw calls, 5,756,501 triangles |
+| F104 and F103 | Both selected and camera transitions completed |
+| Orbit and upper balcony view | Passed |
+| Free-flight keyboard movement | Passed; camera position changed |
+| Balanced, Cinematic, Lightweight | All selected and rendered |
+| 390x844 viewport | Passed |
+| Captured page/shader/startup errors | 0 |
+| Failed local asset requests | 0 |
+
+[Browser evidence artifact](https://github.com/o-zhu/lyric_opera_chicago/actions/runs/46552783576/artifacts/15442395868)
+contains seven real screenshots and report.json. Screenshots of overview, F104,
+upper balcony and Cinematic rendering were visually inspected. This confirms
+actual scene rendering and interaction, not a physical GPU benchmark or a
+surveyed geometry assessment. Safe mode suppresses reflection capture. An
+ordinary-URL startup job has been added; see its separate results. Native
+Safari, full room-probe capture and automatic promotion on a real GPU remain
+untested. The original ChatGPT-hosted deployment has not been republished.
+Third-party reference images remain links, not copied files.
